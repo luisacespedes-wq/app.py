@@ -1,0 +1,76 @@
+import streamlit as st
+
+st.set_page_config(page_title="IAART", page_icon=None, layout="centered")
+
+st.title("IAART – Asistente Inteligente para Artesanos")
+st.write(
+    "Esta herramienta le ayuda a calcular un precio justo para su producto artesanal, "
+    "teniendo en cuenta sus costos, el tiempo de trabajo y la ganancia que desea obtener."
+)
+
+st.divider()
+
+st.header("Datos del producto")
+
+producto = st.text_input("Nombre del producto artesanal")
+
+st.header("Costos y tiempo de trabajo")
+
+materiales = st.number_input("Costo de materiales ($)", min_value=0.0)
+
+minutos = st.number_input(
+    "Minutos que se demoró en elaborar el producto",
+    min_value=0.0,
+    help="Por ejemplo: 30, 45 o 90 minutos"
+)
+
+valor_hora = st.number_input(
+    "Valor que desea ganar por una hora de trabajo ($)",
+    min_value=0.0
+)
+
+gastos = st.number_input(
+    "Otros gastos (luz, transporte, herramientas, etc.) ($)",
+    min_value=0.0
+)
+
+precio = st.number_input(
+    "Precio actual o precio que piensa colocar ($)",
+    min_value=0.0
+)
+
+margen = st.slider(
+    "Margen de ganancia deseado (%)",
+    min_value=0,
+    max_value=100,
+    value=30
+)
+
+st.divider()
+
+if st.button("Calcular precio recomendado"):
+    costo_minuto = valor_hora / 60
+    mano_obra = minutos * costo_minuto
+    costo_total = materiales + mano_obra + gastos
+
+    utilidad = precio - costo_total
+    margen_actual = (utilidad / precio) * 100 if precio > 0 else 0
+    precio_recomendado = costo_total / (1 - margen / 100)
+
+    st.subheader("Resultados del análisis")
+
+    st.write(f"Producto: {producto}")
+    st.write(f"Costo total del producto: ${costo_total:.2f}")
+    st.write(f"Ganancia actual: ${utilidad:.2f}")
+    st.write(f"Margen actual: {margen_actual:.2f}%")
+
+    if precio < costo_total:
+        st.error("El precio actual no cubre los costos. Está teniendo pérdidas.")
+    elif margen_actual < margen:
+        st.warning("El precio cubre los costos, pero la ganancia es menor a la deseada.")
+    else:
+        st.success("El precio es adecuado y genera una ganancia justa.")
+
+    st.info(
+        f"Para obtener un margen del {margen}%, se recomienda vender el producto a ${precio_recomendado:.2f}"
+    )
